@@ -137,6 +137,38 @@ footer small{color:#77747b;font-size:12px}
 .view{animation:rise .3s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view{animation:none}}
+.send{border-color:rgba(240,182,48,.45);background:linear-gradient(160deg,rgba(240,182,48,.14),rgba(38,37,40,.92) 55%)}
+.btn:disabled{opacity:.6;cursor:wait}
+/* تقرير PDF (يترسم خارج الشاشة) */
+.rep{position:fixed;left:-12000px;top:0;width:760px;background:#1D1C1E;color:#F4F1EA;font-family:'Tajawal',sans-serif;direction:rtl;line-height:1.5}
+.rep .blk{padding:18px 34px;background:#1D1C1E}
+.rep .rh{display:flex;align-items:center;justify-content:space-between;padding-top:30px;padding-bottom:22px;border-bottom:2px solid #F0B630}
+.rep .rh .who b{display:block;font-size:30px;font-weight:900}
+.rep .rh .who span{font-size:16px;color:#A9A6A0;font-weight:700}
+.rep .rh svg{width:230px;height:auto}
+.rep .sum{display:flex;gap:12px;margin-top:4px}
+.rep .sum div{flex:1;border:1px solid #3A393C;border-radius:14px;padding:12px;text-align:center;background:#262528}
+.rep .sum b{display:block;font-size:26px;font-weight:900;color:#F0B630}
+.rep .sum span{font-size:14px;color:#A9A6A0;font-weight:700}
+.rep .rx{border:1px solid #3A393C;border-radius:18px;padding:18px 20px;background:#262528}
+.rep .rx h3{margin:0;font-size:23px;font-weight:900}
+.rep .ttl{display:flex;align-items:baseline;gap:10px}
+.rep .ttl small{font-size:15px;color:#A9A6A0;font-weight:700}
+.rep .kp{display:flex;gap:10px;margin:12px 0}
+.rep .kp div{flex:1;background:#1D1C1E;border:1px solid #3A393C;border-radius:12px;padding:8px 6px;text-align:center}
+.rep .kp b{display:block;font-size:20px;font-weight:900}
+.rep .kp span{font-size:13px;color:#A9A6A0;font-weight:700}
+.rep .kp .g b{color:#F0B630}
+.rep .two{display:flex;gap:16px;align-items:flex-start}
+.rep .two .c{flex:1.15}
+.rep .two .c svg{display:block;width:100%;height:auto}
+.rep table{flex:1;border-collapse:collapse;font-size:14.5px;min-width:0}
+.rep th{color:#A9A6A0;font-weight:800;text-align:right;padding:4px 6px;border-bottom:1px solid #3A393C}
+.rep td{padding:5px 6px;border-bottom:1px solid #2F2E31;font-weight:700;vertical-align:top}
+.rep td.s{font-weight:800}
+.rep td.s span{display:inline-block;margin-inline-end:8px}
+.rep .one{font-size:15px;color:#A9A6A0;font-weight:700}
+.rep .ft{text-align:center;color:#8b8890;font-size:13px;font-weight:700;padding-bottom:26px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -200,6 +232,16 @@ footer small{color:#77747b;font-size:12px}
         <select id="cx-grp" aria-label="العضلة"></select>
       </div>
       <button class="btn sm ghost" id="cx-add" style="margin-top:10px">أضف التمرين</button>
+    </div>
+
+    <div class="card send" id="send-card" hidden>
+      <h2>أرسل تقدمك للمدرب</h2>
+      <p class="sub" style="margin:-6px 0 12px">نجهز لك ملف PDF فيه كل تمارينك ورسوماتها، وترسله للمدرب بالواتس.</p>
+      <label class="f" for="nm">اسمك</label>
+      <input id="nm" class="search" placeholder="اكتب اسمك" maxlength="40" autocomplete="name">
+      <button class="btn" id="mk" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4"/></svg><span>جهّز ملف PDF</span></button>
+      <button class="btn" id="shr" style="margin-top:12px" hidden><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>أرسله بالواتس</button>
+      <button class="btn sm ghost" id="dl" style="margin-top:10px" hidden>نزّل الملف على الجوال</button>
     </div>
 
     <div class="card">
@@ -318,6 +360,7 @@ footer small{color:#77747b;font-size:12px}
     let items = allEx().filter(e => !q || e.name.includes(q));
     if (tab === 'mine' && !q) items = items.filter(e => logged.has(e.id));
     $('custom-card').hidden = tab !== 'all';
+    $('send-card').hidden = !db.log.length;
 
     if (!items.length) {
       $('list').innerHTML = tab === 'mine' && !q
@@ -388,7 +431,7 @@ footer small{color:#77747b;font-size:12px}
     const prevBest = before.length ? Math.max(...before.map(topW)) : null;
     const prevBest1 = before.length ? Math.max(...before.map(best1)) : null;
     const entry = {id:uid(), ex:cur.id, date, t:Date.now(), sets};
-    db.log.push(entry);
+    db.log.push(entry); resetPdf();
     if (!persist()) { db.log.pop(); return; }
     const isPR = prevBest !== null && (topW(entry) > prevBest || best1(entry) > prevBest1 + 0.01);
     toast(isPR ? 'رقم قياسي جديد!' : 'انحفظ');
@@ -432,6 +475,9 @@ footer small{color:#77747b;font-size:12px}
       ? 'أثقل وزن رفعته في كل جلسة.'
       : 'تقدير لأقصى وزن تقدر ترفعه مرة وحدة، محسوب من الوزن والعدات. يبين تقدمك حتى لو زدت عدات بدل الوزن.';
     if (s.length < 2) { $('chart').innerHTML = `<div class="empty" style="padding:10px">سجّل جلسة ثانية عشان يطلع لك الرسم.</div>`; return; }
+    $('chart').innerHTML = chartSvg(s, vals, 'ar');
+  }
+  function chartSvg(s, vals, gid){
     const W = 340, H = 190, pl = 34, pr = 12, pt = 22, pb = 26;
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (hi - lo < 4) { const m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
@@ -445,10 +491,10 @@ footer small{color:#77747b;font-size:12px}
     const ticks = [0, .5, 1].map(f => lo + f * (hi - lo));
     const step = Math.ceil(n / 5);
     const maxI = vals.indexOf(Math.max(...vals));
-    $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="رسم التقدم">
-      <defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F0B630" stop-opacity=".28"/><stop offset="1" stop-color="#F0B630" stop-opacity="0"/></linearGradient></defs>
+    return `<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="رسم التقدم">
+      <defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F0B630" stop-opacity=".28"/><stop offset="1" stop-color="#F0B630" stop-opacity="0"/></linearGradient></defs>
       ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#3A393C" stroke-dasharray="3 5"/><text x="${pl - 8}" y="${Y(t) + 4}" fill="#8b8890" font-size="12" font-weight="700" text-anchor="end">${Math.round(t)}</text>`).join('')}
-      <path d="${area}" fill="url(#ar)"/>
+      <path d="${area}" fill="url(#${gid})"/>
       <path d="${line}" fill="none" stroke="#F0B630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
       ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === maxI ? 6 : 4}" fill="${i === maxI ? '#F0B630' : '#1D1C1E'}" stroke="#F0B630" stroke-width="2.5"/>`).join('')}
       <text x="${pts[maxI][0]}" y="${pts[maxI][1] - 12}" fill="#F6D88E" font-size="13" font-weight="900" text-anchor="middle">${fmt(vals[maxI])}</text>
@@ -516,6 +562,104 @@ footer small{color:#77747b;font-size:12px}
   if (!db.log.length) tab = 'all';
   setTab(tab);
   if (start && exById(start)) { history.replaceState({ex:start}, '', '#' + start); openEx(start, false); }
+
+  // ---------- تقرير PDF للمدرب ----------
+  const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  const loadScript = src => new Promise((ok, no) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el);
+  });
+  let pdfFile = null;
+  const LOGO = document.querySelector('.toplogo').outerHTML.replace('class="toplogo"', '').replace('id="tl-g"', 'id="rp-g"').replace(/url\(#tl-g\)/g, 'url(#rp-g)');
+  const sessWord = n => n === 1 ? 'جلسة' : n === 2 ? 'جلستين' : n <= 10 ? 'جلسات' : 'جلسة';
+
+  function buildReport(name){
+    const root = document.createElement('div'); root.className = 'rep';
+    const exIds = [...new Set(db.log.map(x => x.ex))].filter(exById);
+    const lastDate = id => sessionsOf(id).slice(-1)[0].date;
+    exIds.sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
+    const dates = db.log.map(x => x.date).sort();
+    const days = new Set(db.log.map(x => x.date)).size;
+    const blocks = [];
+    blocks.push(`<div class="blk rh"><div class="who"><b>${esc(name)}</b><span>تقرير التقدم · ${dLabel(today())}</span></div>${LOGO}</div>`);
+    blocks.push(`<div class="blk"><div class="sum">
+      <div><b>${exIds.length}</b><span>تمرين</span></div>
+      <div><b>${days}</b><span>يوم تمرين مسجّل</span></div>
+      <div><b style="font-size:19px;line-height:1.6">${dShort(dates[0])} ← ${dShort(dates[dates.length-1])}</b><span>الفترة</span></div></div></div>`);
+    exIds.forEach((id, k) => {
+      const e = exById(id), s = sessionsOf(id), f = s[0], l = s[s.length-1];
+      const ft = topSet(f), lt = topSet(l), diff = topW(l) - topW(f);
+      const best = Math.max(...s.map(topW));
+      const rows = s.slice(-8).reverse().map(x => `<tr><td>${dShort(x.date)}</td><td class="s">${x.sets.map(y => `<span dir="ltr">${fmt(y[0])}×${y[1]}</span>`).join('')}</td></tr>`).join('');
+      const chart = s.length > 1 ? `<div class="c">${chartSvg(s, s.map(topW), 'rg' + k)}</div>` : `<div class="c one">جلسة وحدة مسجّلة، ما فيه رسم للحين.</div>`;
+      blocks.push(`<div class="blk"><div class="rx">
+        <div class="ttl"><h3>${esc(e.name)}</h3><small>${e.g} · ${s.length} ${sessWord(s.length)}</small></div>
+        <div class="kp">
+          <div><b dir="ltr">${fmt(ft[0])}×${ft[1]}</b><span>أول جلسة (${dShort(f.date)})</span></div>
+          <div><b dir="ltr">${fmt(lt[0])}×${lt[1]}</b><span>آخر جلسة (${dShort(l.date)})</span></div>
+          <div class="g"><b>${fmt(best)}</b><span>أعلى وزن (كجم)</span></div>
+          <div><b dir="ltr" class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '+' : ''}${fmt(diff)}</b><span>التغيّر (كجم)</span></div>
+        </div>
+        <div class="two">${chart}<table><tr><th>التاريخ</th><th>المجموعات (وزن×عدات)</th></tr>${rows}</table></div>
+      </div></div>`);
+    });
+    blocks.push(`<div class="blk ft">سجل التقدم · تربل تي</div>`);
+    root.innerHTML = blocks.join('');
+    document.body.appendChild(root);
+    return root;
+  }
+
+  async function makePdf(){
+    const name = $('nm').value.trim();
+    if (!name) { $('nm').focus(); return toast('اكتب اسمك عشان يعرف المدرب الملف لمين'); }
+    db.name = name; persist();
+    const btn = $('mk'); btn.disabled = true; btn.querySelector('span').textContent = 'جاري التجهيز…';
+    let root;
+    try {
+      await Promise.all(LIBS.map(loadScript));
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      root = buildReport(name);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({unit:'pt', format:'a4', compress:true});
+      const PW = 595.28, PH = 841.89;
+      const paint = () => { doc.setFillColor(29, 28, 30); doc.rect(0, 0, PW, PH, 'F'); };
+      paint();
+      let y = 0;
+      for (const blk of root.children) {
+        const c = await html2canvas(blk, {scale:2, backgroundColor:'#1D1C1E', logging:false});
+        const h = c.height * PW / c.width;
+        if (y > 0 && y + h > PH - 10) { doc.addPage(); paint(); y = 14; }
+        doc.addImage(c.toDataURL('image/jpeg', 0.88), 'JPEG', 0, y, PW, h);
+        y += h;
+      }
+      const fname = `تقدم-${name.replace(/[\\/:*?"<>|\s]+/g, '-')}-${today()}.pdf`;
+      pdfFile = new File([doc.output('blob')], fname, {type:'application/pdf'});
+      const canShare = navigator.canShare && navigator.canShare({files:[pdfFile]});
+      $('mk').hidden = true; $('shr').hidden = !canShare; $('dl').hidden = false;
+      toast(canShare ? 'الملف جاهز، اضغط أرسله' : 'الملف جاهز، نزّله وأرسله بالواتس');
+    } catch (err) {
+      console.error(err);
+      toast('ما قدرنا نجهز الملف، تأكد من النت وجرب مرة ثانية');
+    } finally {
+      if (root) root.remove();
+      btn.disabled = false; btn.querySelector('span').textContent = 'جهّز ملف PDF';
+    }
+  }
+  function downloadPdf(){
+    if (!pdfFile) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdfFile); a.download = pdfFile.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  const resetPdf = () => { pdfFile = null; $('mk').hidden = false; $('shr').hidden = $('dl').hidden = true; };
+  $('mk').onclick = makePdf;
+  $('dl').onclick = downloadPdf;
+  $('shr').onclick = async () => {
+    try { await navigator.share({files:[pdfFile], title:'تقدمي في التمارين', text:`تقرير تقدم ${db.name || ''}`}); }
+    catch (err) { if (err && err.name !== 'AbortError') downloadPdf(); }
+  };
+  $('nm').value = db.name || '';
+  $('nm').oninput = resetPdf;
 
   window.__ttlog = {db: () => db};
 })();
