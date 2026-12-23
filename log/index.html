@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجل التقدم | تربل تي</title>
+<meta name="description" content="سجّل أوزانك وعداتك في كل تمرين وشوف تقدمك برسم بياني.">
+<meta name="theme-color" content="#1D1C1E">
+<meta property="og:title" content="سجل التقدم | تربل تي">
+<meta property="og:description" content="سجّل أوزانك وعداتك وشوف تقدمك في كل تمرين.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 848 712'%3E%3Cpath fill='%23F0B630' d='M40 258H165L127 450H0ZM236 97H404L285 612H120ZM462 0H625L568 251L848 245L790 450H522L462 712H300Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Exo+2:wght@500&display=swap">
+<style>
+:root{
+  --ink:#1D1C1E; --ink2:#262528; --ink3:#2F2E31; --line:#3A393C;
+  --gold:#F0B630; --gold2:#F6D88E; --cream:#FFF8E6;
+  --text:#F4F1EA; --muted:#A9A6A0; --danger:#E5604D; --good:#7BC68A;
+  --grad:linear-gradient(90deg,#FFF8E6 0%,#F6D88E 45%,#F0B630 100%);
+  --gradR:linear-gradient(270deg,#FFF8E6 0%,#F6D88E 45%,#F0B630 100%);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--text);font-family:'Tajawal',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font-family:inherit}
+.bg{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.bg::before,.bg::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(40px)}
+.bg::before{top:-35vmax;left:-30vmax;background:radial-gradient(closest-side,rgba(240,182,48,.16),transparent)}
+.bg::after{bottom:-40vmax;right:-35vmax;background:radial-gradient(closest-side,rgba(240,182,48,.10),transparent)}
+.bg svg{position:absolute;width:115vmin;left:-28vmin;bottom:-14vmin;opacity:.045}
+
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.toplogo{display:block;direction:ltr;width:min(100%,300px);height:auto;aspect-ratio:457/131;margin:4px auto 14px}
+.hero{text-align:center;margin-bottom:18px}
+.hero h1{margin:0;font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.25}
+.gtext{background:var(--gradR);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px auto 0;color:var(--muted);font-size:15px;max-width:420px}
+
+.card{background:rgba(38,37,40,.86);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card + .card{margin-top:14px}
+h2{margin:0 0 12px;font-size:18px;font-weight:900}
+.sub{color:var(--muted);font-size:13.5px;font-weight:700}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--grad);color:var(--ink);font-weight:900;font-size:17px;cursor:pointer;text-decoration:none;transition:transform .12s,filter .15s;box-shadow:0 10px 30px -12px rgba(240,182,48,.55)}
+.btn:active{transform:scale(.98)}
+.btn svg,.ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line);box-shadow:none;min-height:48px;font-size:15.5px}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.sm{min-height:42px;font-size:14.5px;border-radius:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ic{flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
+.ic:hover{border-color:var(--gold);color:var(--gold)}
+.ic.del:hover{border-color:var(--danger);color:var(--danger)}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:15px;min-height:42px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--ink3);color:var(--gold)}
+
+/* exercise list */
+.search{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--ink);color:var(--text);padding:0 14px;font-size:16px;outline:none}
+.search:focus{border-color:var(--gold)}
+.grp{margin-top:16px}
+.grp > b{display:block;font-size:13px;color:var(--gold2);font-weight:800;margin:0 2px 8px}
+.exs{display:grid;gap:8px}
+.ex{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:12px 14px;border-radius:14px;background:var(--ink);border:1.5px solid var(--line);color:var(--text);cursor:pointer;transition:border-color .15s}
+.ex:hover{border-color:#5a585d}
+.ex .n{flex:1;min-width:0}
+.ex .n b{display:block;font-weight:800;font-size:15.5px}
+.ex .n small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.ex .v{text-align:left;direction:ltr;font-weight:900;font-size:15px;white-space:nowrap}
+.ex .v small{display:block;font-size:11.5px;font-weight:800}
+.up{color:var(--good)} .down{color:var(--danger)} .flat{color:var(--muted)}
+.ex .chev{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.2;flex:none}
+.empty{text-align:center;color:var(--muted);padding:18px 6px;font-size:15px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+
+/* view header */
+.vhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.vhead h2{margin:0;flex:1;font-size:20px;line-height:1.35}
+
+/* log form */
+label.f{display:block;font-size:13.5px;color:var(--muted);font-weight:800;margin:0 0 6px}
+.in{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--ink);color:var(--text);padding:0 12px;font-size:17px;font-weight:800;outline:none;text-align:center}
+.in:focus{border-color:var(--gold)}
+input[type=date].in{direction:ltr;font-size:16px}
+.sets{display:grid;gap:8px;margin:14px 0 10px}
+.set{display:grid;grid-template-columns:34px 1fr 1fr 40px;gap:8px;align-items:center}
+.set .no{width:34px;height:34px;border-radius:10px;background:var(--ink3);display:grid;place-items:center;font-weight:900;color:var(--gold2);font-size:15px}
+.set .in{min-height:48px}
+.sethead{display:grid;grid-template-columns:34px 1fr 1fr 40px;gap:8px;font-size:12.5px;color:var(--muted);font-weight:800;text-align:center}
+.in::-webkit-outer-spin-button,.in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.in[type=number]{-moz-appearance:textfield}
+.last{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.last b{color:var(--text)}
+.last span,.chips span{unicode-bidi:isolate}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px;font-weight:900;direction:ltr;line-height:1.3}
+.stat small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.stat.hl{border-color:rgba(240,182,48,.5);background:rgba(240,182,48,.08)}
+.stat.hl b{color:var(--gold)}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.seg button{border:1.5px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;min-height:38px;border-radius:10px;cursor:pointer}
+.seg button.on{border-color:var(--gold);color:var(--gold);background:rgba(240,182,48,.08)}
+.hist{display:grid;gap:8px}
+.ses{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--ink);border:1px solid var(--line)}
+.ses .d{flex:1;min-width:0}
+.ses .d b{display:block;font-size:14.5px;font-weight:800}
+.ses .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ses .chips span{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--ink3);border:1px solid var(--line)}
+.ses .chips span.top{border-color:rgba(240,182,48,.55);color:var(--gold2)}
+.pr{display:inline-block;font-size:11px;font-weight:900;color:var(--ink);background:var(--gold);border-radius:6px;padding:0 6px;margin-inline-start:6px;vertical-align:2px}
+
+/* custom exercise */
+.addex{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-top:10px}
+.addex select{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--ink);color:var(--text);padding:0 8px;font-size:15px;font-weight:700}
+
+.disc{margin:22px 4px 0;font-size:12.5px;color:#8b8890;line-height:1.7;text-align:center}
+.links{display:flex;justify-content:center;gap:18px;margin-top:14px;font-size:14px;font-weight:800}
+.links a{color:var(--gold2);text-decoration:none}
+footer{margin-top:22px;text-align:center}
+.lock{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 6px}
+.lock svg{width:30px;height:auto;flex:none}
+.lock .names{display:flex;flex-direction:column;line-height:1.1}
+.lock .ar{font-weight:900;font-size:16px}
+.lock .ar b{color:var(--gold);font-weight:900}
+.lock .en{direction:ltr;font-weight:800;font-style:italic;font-size:10px;letter-spacing:.32em;color:#fff;opacity:.9;margin-top:4px}
+footer small{color:#77747b;font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--cream);color:var(--ink);font-weight:800;padding:10px 18px;border-radius:12px;transition:.25s;z-index:5;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.view{animation:rise .3s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><svg viewBox="0 0 848 712"><use href="#tt-logo"/></svg></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tt-g" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#FFF8E6"/><stop offset=".45" stop-color="#F6D88E"/><stop offset="1" stop-color="#F0B630"/>
+    </linearGradient>
+    <g id="tt-logo">
+      <path fill="url(#tt-g)" d="M40 258H165L127 450H0Z"/>
+      <path fill="url(#tt-g)" d="M236 97H404L285 612H120Z"/>
+      <path fill="url(#tt-g)" d="M462 0H625L568 251L848 245L790 450H522L462 712H300Z"/>
+    </g>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <svg class="toplogo" direction="ltr" viewBox="0 0 457 131" role="img" aria-label="TRIPLE-T — Train - ToughenUp - Transform" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="tl-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".45" stop-color="#F6D88E"/><stop offset="1" stop-color="#F0B630"/></linearGradient></defs>
+    <g transform="translate(17 8) scale(0.13797 0.14045)">
+      <path fill="url(#tl-g)" d="M40 258H165L127 450H0Z"/><path fill="url(#tl-g)" d="M236 97H404L285 612H120Z"/><path fill="url(#tl-g)" d="M462 0H625L568 251L848 245L790 450H522L462 712H300Z"/>
+    </g>
+    <path fill="#fff" fill-rule="evenodd" d="M371.00 51.38L371.12 53.25L372.75 54.88L391.12 54.88L392.62 53.75L393.12 52.00L392.75 50.12L391.50 49.00L372.50 49.00ZM431.38 31.50L404.50 31.50L399.38 36.50L399.25 41.62L411.50 41.62L412.38 42.62L407.62 75.62L415.75 75.38L420.38 42.25L421.38 41.62L434.38 41.25L435.00 36.62ZM334.50 31.50L329.25 37.75L324.88 71.25L328.38 75.88L355.38 75.88L359.88 71.38L360.75 66.12L333.38 65.62L334.75 58.88L353.38 58.75L355.12 49.50L354.38 48.75L336.25 48.75L336.62 42.75L337.50 41.62L364.12 41.62L364.88 36.00L361.38 31.50ZM291.50 31.62L286.00 67.38L286.12 71.75L289.38 75.88L316.62 75.75L320.88 71.38L321.75 66.12L294.38 65.62L299.12 32.38L298.38 31.50ZM280.62 31.62L253.50 31.50L248.38 36.50L243.00 75.75L250.75 75.38L253.50 58.88L276.50 58.88L281.00 54.38L283.88 36.50ZM255.25 42.50L256.38 41.62L274.38 41.62L275.12 42.88L274.25 48.00L273.38 48.88L255.50 48.88L254.75 48.25ZM241.38 31.50L234.50 31.50L233.88 32.38L227.62 75.00L228.25 75.88L235.00 75.88L235.88 75.00L241.75 34.25ZM194.50 32.00L190.00 37.62L184.75 75.50L192.75 75.38L195.50 58.88L209.75 58.88L210.75 59.88L213.50 75.38L221.50 75.75L218.62 59.12L223.62 53.38L225.75 36.12L222.38 31.50ZM197.25 42.50L198.38 41.62L216.38 41.62L217.12 42.88L216.25 48.00L215.38 48.88L197.50 48.88L196.75 48.25ZM182.38 31.50L155.50 31.50L150.38 36.50L150.25 41.62L162.50 41.62L163.38 42.62L158.62 75.62L166.75 75.38L171.38 42.25L172.38 41.62L185.38 41.25L186.00 36.62Z"/>
+    <g font-family="'Exo 2',sans-serif" font-weight="500" font-size="10.8" fill="#FEF9EF">
+      <text x="165" y="103.6" textLength="37" lengthAdjust="spacing">Train-</text>
+      <text x="208" y="103.6" textLength="69" lengthAdjust="spacing">ToughenUp</text>
+      <text x="283" y="103.6" textLength="4" lengthAdjust="spacing">-</text>
+      <text x="293" y="103.6" textLength="65" lengthAdjust="spacing" fill="#EFC154">Transform</text>
+    </g>
+    <g font-family="'Tajawal',sans-serif" font-weight="400" font-size="14" fill="#FEF9EF" text-anchor="middle" direction="rtl">
+      <text x="183" y="123">تمرّن</text>
+      <text x="242" y="123">تحدّى</text>
+      <text x="325" y="123" fill="#EFC154">تغيّر</text>
+    </g>
+  </svg>
+
+  <!-- ===== الرئيسية ===== -->
+  <section id="home" class="view">
+    <header class="hero">
+      <h1>سجل <span class="gtext">تقدمك</span></h1>
+      <p>سجّل الوزن والعدات بعد كل تمرين، وشوف كيف تتطور أسبوع بعد أسبوع.</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button id="t-mine" class="on" role="tab">تماريني</button>
+      <button id="t-all" role="tab">كل التمارين</button>
+    </div>
+
+    <div class="card">
+      <input id="q" class="search" type="search" placeholder="ابحث عن تمرين…" autocomplete="off">
+      <div id="list"></div>
+    </div>
+
+    <div class="card" id="custom-card" hidden>
+      <h2>تمرينك مو موجود؟</h2>
+      <div class="addex">
+        <input id="cx-name" class="search" placeholder="اسم التمرين" maxlength="40">
+        <select id="cx-grp" aria-label="العضلة"></select>
+      </div>
+      <button class="btn sm ghost" id="cx-add" style="margin-top:10px">أضف التمرين</button>
+    </div>
+
+    <div class="card">
+      <h2>نسخة احتياطية</h2>
+      <p class="sub" style="margin:-6px 0 12px">سجلك محفوظ على جوالك بس. نزّل نسخة كل فترة عشان ما يضيع لو مسحت المتصفح أو غيرت الجوال.</p>
+      <div class="row2">
+        <button class="btn sm ghost" id="exp"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>نزّل نسخة</button>
+        <button class="btn sm ghost" id="imp"><svg viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>استرجع نسخة</button>
+      </div>
+      <input type="file" id="impf" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <!-- ===== صفحة التمرين ===== -->
+  <section id="exv" class="view" hidden>
+    <div class="vhead">
+      <button class="ic" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h2 id="ex-name"></h2>
+      <button class="ic del" id="ex-del" aria-label="احذف التمرين" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    </div>
+
+    <div class="card">
+      <h2>سجّل تمرين اليوم</h2>
+      <label class="f" for="dt">التاريخ</label>
+      <input id="dt" class="in" lang="en" type="date">
+      <div class="sets">
+        <div class="sethead"><span>#</span><span>الوزن (كجم)</span><span>العدات</span><span></span></div>
+        <div id="sets"></div>
+      </div>
+      <div class="row2">
+        <button class="btn sm ghost" id="addset"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>مجموعة</button>
+        <button class="btn sm" id="save"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>احفظ</button>
+      </div>
+      <div class="last" id="last" hidden></div>
+    </div>
+
+    <div class="card" id="prog-card" hidden>
+      <h2>تقدمك</h2>
+      <div class="stats" id="stats"></div>
+      <div class="seg">
+        <button id="m-top" class="on">أعلى وزن</button>
+        <button id="m-1rm">القوة المتوقعة</button>
+      </div>
+      <div class="chart" id="chart"></div>
+      <p class="sub" id="m-note" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card" id="hist-card" hidden>
+      <h2>السجل</h2>
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+
+  <div class="links"><a href="../">حاسبة السعرات</a><a href="../quiz/">اختبار الجدول</a></div>
+  <p class="disc">كل شي تسجله يبقى على جهازك، ما ينرسل لأي جهة.</p>
+
+  <footer>
+    <div class="lock">
+      <svg viewBox="0 0 848 712" aria-hidden="true"><use href="#tt-logo"/></svg>
+      <div class="names"><span class="ar">تربل <b>تي</b></span><span class="en">TRIPLE-T</span></div>
+    </div>
+    <small>© <span id="yr"></span> تربل تي</small>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'tt-progress-v1';
+
+  const GROUPS = ['صدر','ظهر','أكتاف','ذراع','أرجل','بطن'];
+  const BASE = [
+    ['bench','بنش بريس','صدر'], ['incline-db','بنش مائل دمبل','صدر'], ['fly','تفتيح صدر','صدر'], ['dips','متوازي','صدر'],
+    ['latpd','سحب أمامي','ظهر'], ['row','تجديف','ظهر'], ['tbar','تي بار','ظهر'], ['deadlift','ديدلفت','ظهر'], ['lowback','أسفل الظهر','ظهر'], ['shrug','ترابيس','ظهر'],
+    ['ohp','ضغط أكتاف','أكتاف'], ['lateral','رفرفة جانبية','أكتاف'], ['rear','رفرفة خلفية','أكتاف'], ['front','رفع أمامي','أكتاف'],
+    ['bi','بايسبس','ذراع'], ['incline-bi','بايسبس مائل','ذراع'], ['tri','ترايسبس','ذراع'], ['tri-1','ترايسبس كيبل يد وحدة','ذراع'],
+    ['squat','سكوات','أرجل'], ['legpress','ليق بريس','أرجل'], ['rdl','روماني ديدلفت','أرجل'], ['lunge','لانجز','أرجل'], ['hipthrust','هيب ثرست','أرجل'],
+    ['legext','ليق اكستنشن','أرجل'], ['legcurl','ليق كيرل','أرجل'], ['adductor','جهاز الضم','أرجل'], ['abductor','جهاز الفتح','أرجل'],
+    ['crunch','كرنش','بطن'], ['abs','بطن','بطن'], ['lsit','إل سِت','بطن']
+  ].map(([id,name,g]) => ({id,name,g}));
+
+  // ---------- التخزين ----------
+  let db = {v:1, custom:[], log:[]};
+  let storeOk = true;
+  try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.log)) db = Object.assign({custom:[]}, d); } }
+  catch(e){ storeOk = false; }
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch(e){ toast('ما قدرنا نحفظ على هذا المتصفح'); return false; } };
+
+  const allEx = () => BASE.concat(db.custom);
+  const exById = id => allEx().find(e => e.id === id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+  // ---------- أدوات ----------
+  // يقبل الأرقام العربية (٧٠) والفاصلة العربية
+  const num = v => String(v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/[٫,]/g, '.').replace(/[^\d.]/g, '');
+  const fmt = n => (Math.round(n * 10) / 10).toString();
+  const e1rm = (w, r) => r <= 1 ? w : w * (1 + r / 30);           // معادلة Epley
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+  const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const dLabel = s => { const [y,m,d] = s.split('-').map(Number); return `${d} ${MONTHS[m-1]}${y !== new Date().getFullYear() ? ' ' + y : ''}`; };
+  const dShort = s => { const [,m,d] = s.split('-').map(Number); return `${d}/${m}`; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
+
+  const sessionsOf = id => db.log.filter(s => s.ex === id).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.t - b.t);
+  const topW = s => Math.max(...s.sets.map(x => x[0]));
+  const best1 = s => Math.max(...s.sets.map(x => e1rm(x[0], x[1])));
+  const topSet = s => s.sets.reduce((b, x) => (x[0] > b[0] || (x[0] === b[0] && x[1] > b[1])) ? x : b, s.sets[0]);
+
+  // ---------- الرئيسية ----------
+  let tab = 'mine';
+  function renderList(){
+    const q = $('q').value.trim();
+    const logged = new Set(db.log.map(s => s.ex));
+    let items = allEx().filter(e => !q || e.name.includes(q));
+    if (tab === 'mine' && !q) items = items.filter(e => logged.has(e.id));
+    $('custom-card').hidden = tab !== 'all';
+
+    if (!items.length) {
+      $('list').innerHTML = tab === 'mine' && !q
+        ? `<div class="empty"><b>ما سجلت أي تمرين للحين</b>افتح "كل التمارين" واختر التمرين اللي تبي تسجله.</div>`
+        : `<div class="empty">ما لقينا تمرين بهالاسم. تقدر تضيفه من "كل التمارين".</div>`;
+      return;
+    }
+    if (tab === 'mine' && !q) {
+      // مرتبة حسب آخر تمرين
+      const lastDate = id => { const s = sessionsOf(id); return s.length ? s[s.length-1].date : ''; };
+      items.sort((a,b) => lastDate(b).localeCompare(lastDate(a)));
+      $('list').innerHTML = `<div class="exs" style="margin-top:12px">${items.map(rowHtml).join('')}</div>`;
+    } else {
+      $('list').innerHTML = GROUPS.map(g => {
+        const xs = items.filter(e => e.g === g);
+        return xs.length ? `<div class="grp"><b>${g}</b><div class="exs">${xs.map(rowHtml).join('')}</div></div>` : '';
+      }).join('');
+    }
+  }
+  function rowHtml(e){
+    const s = sessionsOf(e.id);
+    let sub = e.g, v = '';
+    if (s.length) {
+      const last = s[s.length-1], first = s[0], ts = topSet(last);
+      sub = `آخر مرة ${dLabel(last.date)} · ${s.length} ${s.length === 1 ? 'جلسة' : s.length === 2 ? 'جلستين' : s.length <= 10 ? 'جلسات' : 'جلسة'}`;
+      const diff = topW(last) - topW(first);
+      const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+      v = `<span class="v">${fmt(ts[0])}×${ts[1]}${s.length > 1 ? `<small class="${cls}">${diff > 0 ? '+' : ''}${fmt(diff)} كجم</small>` : ''}</span>`;
+    }
+    return `<button class="ex" data-id="${e.id}"><span class="n"><b>${esc(e.name)}</b><small>${sub}</small></span>${v}<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+  }
+  function setTab(t){ tab = t; $('t-mine').classList.toggle('on', t === 'mine'); $('t-all').classList.toggle('on', t === 'all'); renderList(); }
+
+  // ---------- صفحة التمرين ----------
+  let cur = null, metric = 'top';
+  function openEx(id, push = true){
+    cur = exById(id); if (!cur) return showHome(false);
+    if (push) history.pushState({ex:id}, '', '#' + id);
+    $('home').hidden = true; $('exv').hidden = false;
+    $('exv').classList.remove('view'); void $('exv').offsetWidth; $('exv').classList.add('view');
+    $('ex-name').textContent = cur.name;
+    $('ex-del').hidden = !cur.id.startsWith('c-');
+    $('dt').value = today();
+    const s = sessionsOf(cur.id);
+    // نعبي المجموعات من آخر جلسة عشان يعدل عليها بسرعة
+    const prev = s.length ? s[s.length-1].sets : [[ '', '' ],[ '', '' ],[ '', '' ]];
+    $('sets').innerHTML = ''; prev.forEach(x => addSet(x[0], x[1]));
+    renderEx();
+    window.scrollTo({top:0});
+  }
+  function addSet(w = '', r = ''){
+    const n = $('sets').children.length + 1;
+    const el = document.createElement('div'); el.className = 'set';
+    el.innerHTML = `<span class="no">${n}</span>
+      <input class="in w" dir="ltr" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${w}" aria-label="الوزن">
+      <input class="in r" dir="ltr" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${r}" aria-label="العدات">
+      <button class="ic del" aria-label="احذف المجموعة"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    el.querySelector('button').onclick = () => { el.remove(); [...$('sets').children].forEach((c,i) => c.querySelector('.no').textContent = i + 1); };
+    $('sets').appendChild(el);
+    return el;
+  }
+  function save(){
+    const sets = [...$('sets').children].map(c => [parseFloat(num(c.querySelector('.w').value)), parseInt(num(c.querySelector('.r').value), 10)])
+      .filter(x => x[1] > 0).map(x => [isNaN(x[0]) ? 0 : Math.max(0, x[0]), x[1]]);
+    if (!sets.length) return toast('اكتب العدات لمجموعة وحدة على الأقل');
+    const date = $('dt').value || today();
+    const before = sessionsOf(cur.id);
+    const prevBest = before.length ? Math.max(...before.map(topW)) : null;
+    const prevBest1 = before.length ? Math.max(...before.map(best1)) : null;
+    const entry = {id:uid(), ex:cur.id, date, t:Date.now(), sets};
+    db.log.push(entry);
+    if (!persist()) { db.log.pop(); return; }
+    const isPR = prevBest !== null && (topW(entry) > prevBest || best1(entry) > prevBest1 + 0.01);
+    toast(isPR ? 'رقم قياسي جديد! 🔥' : 'انحفظ ✓');
+    renderEx();
+  }
+  function renderEx(){
+    const s = sessionsOf(cur.id);
+    $('prog-card').hidden = $('hist-card').hidden = !s.length;
+    const last = $('last');
+    if (s.length) {
+      const l = s[s.length-1];
+      last.hidden = false;
+      last.innerHTML = `آخر مرة (${dLabel(l.date)}): <b>${l.sets.map(x => `<span dir="ltr">${fmt(x[0])}×${x[1]}</span>`).join(' · ')}</b><br>حاول تزيد وزن بسيط أو عدة وحدة على الأقل في مجموعة.`;
+    } else last.hidden = true;
+    if (!s.length) return;
+
+    const tops = s.map(topW), ones = s.map(best1);
+    const bestTop = Math.max(...tops), bestOne = Math.max(...ones);
+    const diff = tops[tops.length-1] - tops[0];
+    $('stats').innerHTML =
+      `<div class="stat hl"><b>${fmt(bestTop)}</b><small>أعلى وزن (كجم)</small></div>
+       <div class="stat"><b class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '+' : ''}${fmt(diff)}</b><small>التغيّر من أول جلسة</small></div>
+       <div class="stat"><b>${s.length}</b><small>${s.length > 2 && s.length <= 10 ? 'جلسات' : 'جلسة'}</small></div>`;
+    renderChart(s);
+
+    // السجل: الأحدث فوق، مع علامة الرقم القياسي
+    let runTop = -1, runOne = -1;
+    const prFlags = s.map(x => { const pr = (topW(x) > runTop || best1(x) > runOne + 0.01) && runTop >= 0; runTop = Math.max(runTop, topW(x)); runOne = Math.max(runOne, best1(x)); return pr; });
+    $('hist').innerHTML = s.map((x, i) => {
+      const ts = topSet(x);
+      const vol = x.sets.reduce((a, y) => a + y[0] * y[1], 0);
+      return `<div class="ses"><div class="d"><b>${dLabel(x.date)}${prFlags[i] ? '<span class="pr">رقم قياسي</span>' : ''}</b>
+        <span class="sub">${x.sets.length} مجموعات · الحجم ${Math.round(vol)} كجم</span>
+        <div class="chips">${x.sets.map(y => `<span dir="ltr" class="${y === ts ? 'top' : ''}">${fmt(y[0])}×${y[1]}</span>`).join('')}</div></div>
+        <button class="ic del" data-del="${x.id}" aria-label="احذف هالجلسة"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`;
+    }).reverse().join('');
+  }
+  function renderChart(s){
+    const vals = s.map(metric === 'top' ? topW : best1);
+    $('m-note').textContent = metric === 'top'
+      ? 'أثقل وزن رفعته في كل جلسة.'
+      : 'تقدير لأقصى وزن تقدر ترفعه مرة وحدة، محسوب من الوزن والعدات. يبين تقدمك حتى لو زدت عدات بدل الوزن.';
+    if (s.length < 2) { $('chart').innerHTML = `<div class="empty" style="padding:10px">سجّل جلسة ثانية عشان يطلع لك الرسم.</div>`; return; }
+    const W = 340, H = 190, pl = 34, pr = 12, pt = 22, pb = 26;
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo < 4) { const m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
+    const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad;
+    const n = vals.length;
+    const X = i => pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1));
+    const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+    const pts = vals.map((v, i) => [X(i), Y(v)]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+    const area = line + `L${pts[n-1][0].toFixed(1)} ${H - pb}L${pts[0][0].toFixed(1)} ${H - pb}Z`;
+    const ticks = [0, .5, 1].map(f => lo + f * (hi - lo));
+    const step = Math.ceil(n / 5);
+    const maxI = vals.indexOf(Math.max(...vals));
+    $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="رسم التقدم">
+      <defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F0B630" stop-opacity=".28"/><stop offset="1" stop-color="#F0B630" stop-opacity="0"/></linearGradient></defs>
+      ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#3A393C" stroke-dasharray="3 5"/><text x="${pl - 8}" y="${Y(t) + 4}" fill="#8b8890" font-size="12" font-weight="700" text-anchor="end">${Math.round(t)}</text>`).join('')}
+      <path d="${area}" fill="url(#ar)"/>
+      <path d="${line}" fill="none" stroke="#F0B630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === maxI ? 6 : 4}" fill="${i === maxI ? '#F0B630' : '#1D1C1E'}" stroke="#F0B630" stroke-width="2.5"/>`).join('')}
+      <text x="${pts[maxI][0]}" y="${pts[maxI][1] - 12}" fill="#F6D88E" font-size="13" font-weight="900" text-anchor="middle">${fmt(vals[maxI])}</text>
+      ${s.map((x, i) => (i % step === 0 || i === n - 1) ? `<text x="${X(i)}" y="${H - 8}" fill="#8b8890" font-size="12" font-weight="700" text-anchor="middle">${dShort(x.date)}</text>` : '').join('')}
+    </svg>`;
+  }
+  function showHome(push = true){
+    if (push) history.pushState({}, '', location.pathname);
+    $('exv').hidden = true; $('home').hidden = false;
+    renderList(); window.scrollTo({top:0});
+  }
+
+  // ---------- الأحداث ----------
+  $('t-mine').onclick = () => setTab('mine');
+  $('t-all').onclick = () => setTab('all');
+  $('q').oninput = renderList;
+  $('list').onclick = e => { const b = e.target.closest('.ex'); if (b) openEx(b.dataset.id); };
+  $('back').onclick = () => history.state && history.state.ex ? history.back() : showHome();
+  $('addset').onclick = () => { const rows = $('sets').children; const l = rows[rows.length-1]; const el = addSet(l ? l.querySelector('.w').value : '', l ? l.querySelector('.r').value : ''); el.querySelector('.w').focus(); };
+  $('save').onclick = save;
+  $('m-top').onclick = () => { metric = 'top'; $('m-top').classList.add('on'); $('m-1rm').classList.remove('on'); renderChart(sessionsOf(cur.id)); };
+  $('m-1rm').onclick = () => { metric = '1rm'; $('m-1rm').classList.add('on'); $('m-top').classList.remove('on'); renderChart(sessionsOf(cur.id)); };
+  $('hist').onclick = e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (!confirm('تحذف هالجلسة؟')) return;
+    db.log = db.log.filter(x => x.id !== b.dataset.del); persist(); renderEx(); toast('انحذفت');
+  };
+  $('ex-del').onclick = () => {
+    if (!confirm(`تحذف "${cur.name}" وكل سجله؟`)) return;
+    db.custom = db.custom.filter(x => x.id !== cur.id); db.log = db.log.filter(x => x.ex !== cur.id); persist(); showHome();
+  };
+  $('cx-grp').innerHTML = GROUPS.map(g => `<option>${g}</option>`).join('');
+  $('cx-add').onclick = () => {
+    const name = $('cx-name').value.trim();
+    if (!name) return toast('اكتب اسم التمرين');
+    if (allEx().some(x => x.name === name)) return toast('التمرين موجود');
+    const ex = {id:'c-' + uid(), name, g:$('cx-grp').value};
+    db.custom.push(ex); if (!persist()) { db.custom.pop(); return; }
+    $('cx-name').value = ''; openEx(ex.id);
+  };
+  $('exp').onclick = () => {
+    if (!db.log.length && !db.custom.length) return toast('ما فيه شي تنزّله للحين');
+    const blob = new Blob([JSON.stringify(db)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `triple-t-progress-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('imp').onclick = () => $('impf').click();
+  $('impf').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || !Array.isArray(d.log)) throw 0;
+      const ids = new Set(db.log.map(x => x.id)), cids = new Set(db.custom.map(x => x.id));
+      const addL = d.log.filter(x => x && x.id && x.ex && x.date && Array.isArray(x.sets) && !ids.has(x.id));
+      const addC = (d.custom || []).filter(x => x && x.id && x.name && !cids.has(x.id));
+      db.log = db.log.concat(addL); db.custom = db.custom.concat(addC);
+      if (persist()) { toast(`انضافت ${addL.length} جلسة`); setTab('mine'); }
+    } catch(err) { toast('الملف هذا مو نسخة من السجل'); }
+  };
+  window.addEventListener('popstate', () => { const id = location.hash.slice(1); id && exById(decodeURIComponent(id)) ? openEx(decodeURIComponent(id), false) : showHome(false); });
+
+  $('yr').textContent = new Date().getFullYear();
+  if (!storeOk) toast('المتصفح هذا ما يسمح بالحفظ');
+  const start = decodeURIComponent(location.hash.slice(1));
+  if (!db.log.length) tab = 'all';
+  setTab(tab);
+  if (start && exById(start)) { history.replaceState({ex:start}, '', '#' + start); openEx(start, false); }
+
+  window.__ttlog = {db: () => db};
+})();
+</script>
+</body>
+</html>
