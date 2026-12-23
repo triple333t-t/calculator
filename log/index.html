@@ -391,7 +391,7 @@ footer small{color:#77747b;font-size:12px}
     db.log.push(entry);
     if (!persist()) { db.log.pop(); return; }
     const isPR = prevBest !== null && (topW(entry) > prevBest || best1(entry) > prevBest1 + 0.01);
-    toast(isPR ? 'رقم قياسي جديد! 🔥' : 'انحفظ ✓');
+    toast(isPR ? 'رقم قياسي جديد!' : 'انحفظ');
     renderEx();
   }
   function renderEx(){
